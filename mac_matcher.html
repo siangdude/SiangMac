@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#DA291C" />
+<title>The M&amp;A Mac Matcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --mcd-red: #DA291C;
+    --mcd-red-deep: #B11F14;
+    --mcd-yellow: #FFC72C;
+    --mcd-yellow-soft: #FFE38A;
+    --cream: #FFF8E7;
+    --ink: #1A1A1A;
+    --ink-soft: #555;
+    --line: rgba(26,26,26,0.12);
+    --shadow-soft: 0 6px 18px rgba(218,41,28,0.18);
+    --shadow-pop: 0 14px 40px rgba(218,41,28,0.28);
+    --display: 'Bricolage Grotesque', system-ui, sans-serif;
+    --serif: 'Fraunces', Georgia, serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: var(--display);
+    background: var(--mcd-yellow);
+    color: var(--ink);
+    min-height: 100vh;
+    min-height: 100dvh;
+    line-height: 1.4;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(218,41,28,0.15) 0, transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(255,255,255,0.5) 0, transparent 35%);
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(rgba(0,0,0,0.05) 1px, transparent 1px);
+    background-size: 18px 18px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 22px 18px 60px;
+  }
+
+  /* ============ Header ============ */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+    padding-top: 8px;
+  }
+
+  .arches {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 64px;
+    line-height: 0.85;
+    color: var(--mcd-red);
+    letter-spacing: -0.04em;
+    text-shadow: 3px 3px 0 var(--mcd-red-deep);
+    transform: rotate(-2deg);
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+
+  .eyebrow {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink);
+    opacity: 0.7;
+    margin-bottom: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .title {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .title .accent {
+    color: var(--mcd-red);
+    font-style: italic;
+    font-family: var(--serif);
+    font-weight: 600;
+  }
+
+  .subtitle {
+    margin-top: 12px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ============ Step Card ============ */
+  .card {
+    background: white;
+    border-radius: 22px;
+    padding: 22px 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-soft);
+    border: 2px solid var(--ink);
+    position: relative;
+  }
+
+  .step-num {
+    position: absolute;
+    top: -14px;
+    left: 18px;
+    background: var(--mcd-red);
+    color: white;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 15px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    letter-spacing: 0.05em;
+  }
+
+  .step-label {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+
+  .step-question {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.15;
+    margin: 0 0 16px;
+    letter-spacing: -0.02em;
+  }
+
+  /* ============ Profile Grid ============ */
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .profile-btn {
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    padding: 14px 10px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+  }
+
+  .profile-btn .name {
+    font-size: 17px;
+    line-height: 1.1;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .profile-btn .role {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 11.5px;
+    font-style: italic;
+    color: var(--ink-soft);
+    line-height: 1.25;
+    display: block;
+  }
+
+  .profile-btn:active { transform: translate(2px, 2px); }
+
+  .profile-btn.selected {
+    background: var(--mcd-red);
+    color: white;
+    box-shadow: var(--shadow-pop);
+    transform: translate(-1px, -2px);
+  }
+
+  .profile-btn.selected .role { color: rgba(255,255,255,0.85); }
+
+  .profile-btn.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: var(--mcd-yellow);
+    color: var(--ink);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  /* ============ Pills (vibes / archetypes / valuation) ============ */
+  .pill-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill {
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ink);
+    transition: transform 0.15s ease, background 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.2;
+  }
+
+  .pill .emoji { font-size: 16px; }
+  .pill:active { transform: scale(0.96); }
+  .pill.selected { background: var(--ink); color: var(--mcd-yellow); }
+
+  /* Bigger card-style pills for archetypes */
+  .archetype-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .archetype-btn {
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    padding: 12px 10px;
+    cursor: pointer;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink);
+    transition: transform 0.15s ease, background 0.15s ease;
+    text-align: left;
+    line-height: 1.15;
+  }
+
+  .archetype-btn .a-emoji {
+    font-size: 22px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .archetype-btn .a-label {
+    display: block;
+    font-size: 14px;
+  }
+
+  .archetype-btn .a-sub {
+    display: block;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--ink-soft);
+    line-height: 1.25;
+    margin-top: 3px;
+  }
+
+  .archetype-btn:active { transform: translate(2px, 2px); }
+  .archetype-btn.selected {
+    background: var(--ink);
+    color: var(--mcd-yellow);
+  }
+  .archetype-btn.selected .a-sub { color: rgba(255,199,44,0.75); }
+
+  /* Valuation: wider rectangular pills */
+  .valuation-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .val-btn {
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    padding: 12px 14px;
+    cursor: pointer;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+    text-align: left;
+    transition: transform 0.15s ease, background 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .val-btn .v-emoji { font-size: 22px; }
+  .val-btn .v-text { line-height: 1.2; }
+  .val-btn .v-sub {
+    display: block;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-style: italic;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .val-btn:active { transform: translate(2px, 2px); }
+  .val-btn.selected {
+    background: var(--mcd-red);
+    color: white;
+  }
+  .val-btn.selected .v-sub { color: rgba(255,255,255,0.85); }
+
+  /* ============ Reveal Button ============ */
+  .reveal-btn {
+    width: 100%;
+    background: var(--ink);
+    color: var(--mcd-yellow);
+    border: 2px solid var(--ink);
+    border-radius: 18px;
+    padding: 18px;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+    box-shadow: 0 6px 0 var(--mcd-red-deep);
+  }
+
+  .reveal-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+  }
+
+  .reveal-btn:not(:disabled):active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--mcd-red-deep);
+  }
+
+  .reveal-btn .arrow { display: inline-block; transition: transform 0.2s ease; }
+  .reveal-btn:not(:disabled):hover .arrow { transform: translateX(4px); }
+
+  /* ============ Result Card ============ */
+  .result {
+    margin-top: 22px;
+    background: var(--mcd-red);
+    color: white;
+    border-radius: 22px;
+    padding: 26px 22px 24px;
+    border: 2px solid var(--ink);
+    box-shadow: var(--shadow-pop);
+    position: relative;
+    overflow: hidden;
+    animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes pop {
+    0% { opacity: 0; transform: scale(0.92) translateY(20px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .result::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 160px;
+    height: 160px;
+    background: var(--mcd-yellow);
+    border-radius: 50%;
+    opacity: 0.18;
+  }
+
+  .result-eyebrow {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13px;
+    opacity: 0.9;
+    margin-bottom: 6px;
+    position: relative;
+    line-height: 1.4;
+  }
+
+  .result-meal {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 26px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+    position: relative;
+    color: var(--mcd-yellow);
+  }
+
+  .result-why {
+    font-family: var(--serif);
+    font-size: 15px;
+    line-height: 1.5;
+    position: relative;
+    color: white;
+  }
+
+  .result-why .modifier {
+    display: block;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(255,255,255,0.3);
+    font-size: 13.5px;
+  }
+
+  .result-why .modifier b {
+    color: var(--mcd-yellow);
+    font-family: var(--display);
+    font-style: normal;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .result-tag {
+    display: inline-block;
+    background: var(--mcd-yellow);
+    color: var(--ink);
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-top: 14px;
+    position: relative;
+    border: 2px solid var(--ink);
+  }
+
+  .reset-btn {
+    margin-top: 14px;
+    background: transparent;
+    border: 2px dashed var(--ink);
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 12px;
+    width: 100%;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .reset-btn:active { background: rgba(0,0,0,0.05); }
+
+  .footer {
+    text-align: center;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-top: 26px;
+    line-height: 1.5;
+    padding: 0 16px;
+  }
+
+  @media (max-width: 360px) {
+    .arches { font-size: 54px; }
+    .title { font-size: 26px; }
+    .profile-btn .name { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="arches">M</div>
+      <div class="eyebrow">a wholly unscientific tool by Siang</div>
+      <h1 class="title">The M&amp;A <span class="accent">Mac</span> Matcher</h1>
+      <p class="subtitle">Pick a colleague, pick a vibe, pick an archetype, pick your favourite valuation method &mdash; and we'll find the meal.</p>
+    </header>
+
+    <!-- Step 1: Profile -->
+    <section class="card">
+      <span class="step-num">STEP 01</span>
+      <p class="step-label">First things first &mdash;</p>
+      <h2 class="step-question">Who are we ordering for?</h2>
+      <div class="profile-grid" id="profile-grid"></div>
+    </section>
+
+    <!-- Step 2: Vibe -->
+    <section class="card">
+      <span class="step-num">STEP 02</span>
+      <p class="step-label">And today they're feeling&hellip;</p>
+      <h2 class="step-question">Pick a vibe</h2>
+      <div class="pill-grid" id="pill-grid"></div>
+    </section>
+
+    <!-- Step 3: IB archetype -->
+    <section class="card">
+      <span class="step-num">STEP 03</span>
+      <p class="step-label">Banker DNA check &mdash;</p>
+      <h2 class="step-question">Which IB archetype are they?</h2>
+      <div class="archetype-grid" id="archetype-grid"></div>
+    </section>
+
+    <!-- Step 4: Valuation -->
+    <section class="card">
+      <span class="step-num">STEP 04</span>
+      <p class="step-label">The truth comes out &mdash;</p>
+      <h2 class="step-question">Favourite valuation approach?</h2>
+      <div class="valuation-grid" id="valuation-grid"></div>
+    </section>
+
+    <button class="reveal-btn" id="reveal" disabled>
+      Show me the meal <span class="arrow">→</span>
+    </button>
+
+    <div id="result-slot"></div>
+
+    <p class="footer">
+      Playful pattern-matching, not nutritional or financial advice. Based on the McDonald's Singapore menu &mdash; meals and prices may vary.
+    </p>
+  </div>
+
+<script>
+  const profiles = [
+    { id: 'soonkit', name: 'Soon Kit', role: 'Senior Mgr, Corp Dev — Certis' },
+    { id: 'yingying', name: 'Ying Ying', role: 'Corp Finance — Deloitte SG' },
+    { id: 'thomas',   name: 'Thomas',   role: 'Senior Mgr, Capital — PwC SG' },
+    { id: 'cindy',    name: 'Cindy',    role: 'Senior Mgr, M&A — PwC SG' },
+    { id: 'siang',    name: 'Siang',    role: 'Associate Director, M&A — PwC SG' },
+  ];
+
+  const vibes = [
+    { id: 'hustle',     emoji: '⚡', label: 'Crunch mode' },
+    { id: 'celebrate',  emoji: '🥂', label: 'Deal closed' },
+    { id: 'comfort',    emoji: '🫶', label: 'Need comfort' },
+    { id: 'healthy',    emoji: '🌿', label: 'Trying to be good' },
+    { id: 'adventurous', emoji: '🌶️', label: 'Feeling bold' },
+    { id: 'nostalgic',  emoji: '📼', label: 'Feeling nostalgic' },
+  ];
+
+  const archetypes = [
+    { id: 'rainmaker', emoji: '🌧️', label: 'The Rainmaker',  sub: 'All client, all charm' },
+    { id: 'modelmonkey', emoji: '🧮', label: 'The Model Monkey', sub: 'Lives in row 472' },
+    { id: 'closer',    emoji: '🔒', label: 'The Closer',     sub: 'Owns the SPA' },
+    { id: 'strategist', emoji: '♟️', label: 'The Strategist', sub: 'Loves a synergy slide' },
+    { id: 'workhorse', emoji: '🐎', label: 'The Workhorse',  sub: 'Always on, always there' },
+    { id: 'diplomat',  emoji: '🤝', label: 'The Diplomat',   sub: 'Manages all sides' },
+  ];
+
+  const valuations = [
+    { id: 'dcf',         emoji: '📈', label: 'DCF',                   sub: 'Trust the model. Trust the WACC.' },
+    { id: 'multiples',   emoji: '📊', label: 'Trading Multiples',     sub: 'Just give me an EV/EBITDA' },
+    { id: 'precedent',   emoji: '🗂️', label: 'Precedent Transactions', sub: 'What did Deal X go for?' },
+    { id: 'soup',        emoji: '🥣', label: 'Football Field Soup',   sub: 'All of the above, blended' },
+  ];
+
+  // Per-person base meal + per-vibe variations (the "main course")
+  const matrix = {
+    soonkit: {
+      signature: { meal: 'McSpicy Meal + 6pc McNuggets', why: 'The dealmaker\'s burger. No fuss, packs heat, rewards anyone who handles pressure well. The Nuggets-on-the-side is the always-over-prepare instinct of a corp dev lead.' },
+      hustle:    { meal: 'Double McSpicy Meal, Coke Zero', why: 'Corp dev hours are long. Double the patty, kill the sugar — fuel without the crash before tomorrow\'s steerco.' },
+      celebrate: { meal: 'McSpicy Meal + Apple Pie', why: 'Closed it. The McSpicy stays — but tonight there\'s pie. Earned, deserved, slightly smug.' },
+      comfort:   { meal: 'Chicken Porridge + Hash Brown', why: 'When the deal pipeline is wild, retreat to porridge. Quiet, restorative, no surprises in the term sheet.' },
+      healthy:   { meal: 'Grilled Chicken Salad + Apple Slices', why: 'Q1 health kick. We\'ll see how long it lasts before the McSpicy comes back.' },
+      adventurous: { meal: 'McSpicy Meal w/ Sriracha + extra chilli', why: 'You already eat the spiciest thing on the menu. The only escalation left is condiment warfare.' },
+      nostalgic: { meal: 'Filet-O-Fish Meal + Iced Milo', why: 'KL university days. Filet-O-Fish was the safe pick before you discovered you could handle the heat.' },
+    },
+    yingying: {
+      signature: { meal: 'Filet-O-Fish Meal + Apple Pie + McCafé Latte', why: 'Quietly excellent — like someone who\'s built a Big 4 career while running social impact projects on the side. The latte because she\'d genuinely care which roast they\'re using.' },
+      hustle:    { meal: 'Filet-O-Fish Meal + Iced Latte (extra shot)', why: 'Steady as ever. The Filet doesn\'t get in the way of a 9pm Excel session, and the extra shot keeps the model running.' },
+      celebrate: { meal: 'Filet-O-Fish + Sundae + Apple Pie', why: 'You don\'t party loud, you party with three desserts. Quiet maximalism.' },
+      comfort:   { meal: 'Hotcakes with Sausage + Iced Milo', why: 'Hotcakes are a hug. No notes.' },
+      healthy:   { meal: 'Egg McMuffin + Corn Cup + Black Coffee', why: 'The thoughtful breakfast. Protein, fibre, focus — like prepping a deal memo: structured, no fluff.' },
+      adventurous: { meal: 'Honey Mustard McCrispy Meal', why: 'A measured step out of the comfort zone. Crispy, tangy, and absolutely defendable in a meeting.' },
+      nostalgic: { meal: 'Happy Meal (yes, really)', why: 'AIESEC days, Project BookMyHappiness — when work was about the toy, not the title. Get the toy.' },
+    },
+    thomas: {
+      signature: { meal: 'Double Quarter Pounder Meal, upsized fries, Coke', why: 'Private credit doesn\'t do half-measures — they structure for downside protection and stack the layers. Two patties of conviction. Full-sugar Coke because debt guys like leverage.' },
+      hustle:    { meal: 'Double Quarter Pounder + 9pc McNuggets', why: 'Term sheet at midnight energy. Stack the protein the way you stack the covenants.' },
+      celebrate: { meal: 'Double Quarter Pounder + Sundae + McFlurry', why: 'Two desserts. Because if it priced, it priced.' },
+      comfort:   { meal: 'Quarter Pounder Meal + Hot Chocolate', why: 'Dial it back to one patty and a warm drink. Even capital markets people get tired.' },
+      healthy:   { meal: 'Grilled Chicken McWrap + Garden Salad', why: 'CFA Level III prep mode. Lean, clean, and back to deal-mode by Q2.' },
+      adventurous: { meal: 'Triple Cheeseburger + Crisscut Fries + Sprite', why: 'Three patties, novelty fries. Same energy as launching a fund into a new asset class.' },
+      nostalgic: { meal: 'Big Mac Meal', why: 'Pre-CFA, pre-private credit, pre-everything. The Big Mac is the analyst era you\'ll never quite leave behind.' },
+    },
+    cindy: {
+      signature: { meal: 'Big Mac Meal + Apple Pie + Iced Milo', why: 'Big Mac is the timeless Big 4 advisory choice — classic, structured, every layer in the right place. Iced Milo is the loyal Malaysia-to-Singapore signature: familiar comfort that travels with you.' },
+      hustle:    { meal: 'Big Mac Meal + 6pc McNuggets, Coke Zero', why: 'Audit-trained: you check everything twice. Order extras now so you\'re not interrupted later.' },
+      celebrate: { meal: 'Big Mac + Apple Pie + Sundae', why: 'Quietly proud. Three small wins on one tray — same vibe as a clean closing checklist.' },
+      comfort:   { meal: 'Chicken Porridge + Hash Brown + Iced Milo', why: 'The KL morning combo. When everything is loud, the porridge is quiet.' },
+      healthy:   { meal: 'Filet-O-Fish + Corn Cup + Apple Slices', why: 'You read every footnote in the SOP and the nutrition panel. Calm, considered, not extreme.' },
+      adventurous: { meal: 'Honey Mustard McCrispy + Crisscut Fries', why: 'A measured step into "limited time only." You\'re still going to do diligence on it.' },
+      nostalgic: { meal: 'Sausage McMuffin with Egg + Hash Brown + Iced Milo', why: 'The PwC KL audit-bullpen breakfast. You can taste the early-morning client visit.' },
+    },
+    siang: {
+      signature: { meal: 'Triple Cheeseburger Meal + 4pc McNuggets, Sprite', why: 'Three Big 4 firms + IB experience = three patties, no apologies. The extra Nuggets are the one-more-workstream reflex. Sprite to cut through the richness — same instinct as needing a clean term sheet after a heavy negotiation.' },
+      hustle:    { meal: 'Triple Cheeseburger + 9pc McNuggets + Black Coffee', why: 'You\'ve done KPMG, Deloitte, AmInvest, KL, SG — there is no "too much" in your vocabulary. Stack everything. Sleep is for post-IC.' },
+      celebrate: { meal: 'Triple Cheeseburger + McFlurry + Apple Pie', why: 'Signing dinner energy. If the deal is closed, the dessert is plural.' },
+      comfort:   { meal: 'Double Cheeseburger Meal + Iced Milo', why: 'Dial down by one patty. Iced Milo because some habits from KL never leave.' },
+      healthy:   { meal: 'Grilled Chicken McWrap + Apple Slices + Black Coffee', why: 'Post-deal detox. Lasts approximately two weeks before the Triple Cheese makes its return.' },
+      adventurous: { meal: 'Honey Mustard McCrispy + Crisscut Fries + Dark Chocolate Sea Salt Frappé', why: 'You\'ve seen enough cycles to know the LTO menu actually matters. Order the whole experiment.' },
+      nostalgic: { meal: 'Sausage McMuffin with Egg + Hotcakes + Iced Milo', why: 'AmInvest analyst days. Pre-9am breakfast before the morning meeting. The full set, no apologies.' },
+    },
+  };
+
+  // Archetype = side modification (what you ADD to the order)
+  const archetypeMods = {
+    rainmaker:    { add: 'Add a McCafé Cappuccino to-go and 4pc Nuggets to share',   note: 'You\'re not eating it — you\'re buying it for the client. Always be charming, always be paying.' },
+    modelmonkey:  { add: 'Swap drink for Black Coffee, add an extra Hash Brown',     note: 'You don\'t taste food anymore. You taste cell references. Coffee is fuel, hash brown is structural.' },
+    closer:       { add: 'Add Crisscut Fries (because details matter)',              note: 'You spent 3 hours on Schedule 7.4. You will spend 3 minutes choosing the right fry shape. It tracks.' },
+    strategist:   { add: 'Add a Sundae for "later" (you won\'t eat it later)',        note: 'You build a framework for everything. Including dessert optionality. The Sundae is your synergy slide.' },
+    workhorse:    { add: 'Upsize the meal. Add a second drink.',                     note: 'You\'re going to be at this for 6 more hours. Hydrate. Re-fuel. The deck won\'t finish itself.' },
+    diplomat:     { add: 'Add a 6pc Nugget set for the table to share',              note: 'You order extras for the room. Even at McDonald\'s, you\'re managing stakeholders.' },
+  };
+
+  // Valuation = drink/dessert preference (the "method" choice)
+  const valuationMods = {
+    dcf:       { add: 'Pair with a Hot Black Coffee. Long. Slow. Layered.',         note: 'You believe in terminal values and long-dated assumptions. Your coffee, like your model, takes time and rewards patience.' },
+    multiples: { add: 'Pair with an Iced Coke. Quick. Easy. Comparable.',           note: 'Why build 5 tabs when one ratio does the job? Same energy: a fast, refreshing benchmark to peer drinks.' },
+    precedent: { add: 'Pair with a Classic McFlurry. The one that worked last time.', note: 'You don\'t reinvent. You point at a similar past deal and say "they paid 9.2x EBITDA." The McFlurry of valuation methods.' },
+    soup:      { add: 'Pair with a Hot Chocolate AND an Iced Milo. Football field, baby.', note: 'You don\'t pick a method. You stack them, draw a range, and let the MD choose. Same energy: two drinks, full optionality.' },
+  };
+
+  const profileGrid = document.getElementById('profile-grid');
+  const pillGrid    = document.getElementById('pill-grid');
+  const archGrid    = document.getElementById('archetype-grid');
+  const valGrid     = document.getElementById('valuation-grid');
+  const revealBtn   = document.getElementById('reveal');
+  const resultSlot  = document.getElementById('result-slot');
+
+  let selectedProfile = null;
+  let selectedVibe = null;
+  let selectedArchetype = null;
+  let selectedValuation = null;
+
+  // Build profiles
+  profiles.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'profile-btn';
+    btn.dataset.id = p.id;
+    btn.innerHTML = `<span class="name">${p.name}</span><span class="role">${p.role}</span>`;
+    btn.addEventListener('click', () => {
+      selectedProfile = p.id;
+      document.querySelectorAll('.profile-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      updateRevealState();
+    });
+    profileGrid.appendChild(btn);
+  });
+
+  // Build vibes
+  vibes.forEach(v => {
+    const btn = document.createElement('button');
+    btn.className = 'pill';
+    btn.dataset.id = v.id;
+    btn.innerHTML = `<span class="emoji">${v.emoji}</span> ${v.label}`;
+    btn.addEventListener('click', () => {
+      selectedVibe = v.id;
+      document.querySelectorAll('.pill').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      updateRevealState();
+    });
+    pillGrid.appendChild(btn);
+  });
+
+  // Build archetypes
+  archetypes.forEach(a => {
+    const btn = document.createElement('button');
+    btn.className = 'archetype-btn';
+    btn.dataset.id = a.id;
+    btn.innerHTML = `
+      <span class="a-emoji">${a.emoji}</span>
+      <span class="a-label">${a.label}</span>
+      <span class="a-sub">${a.sub}</span>
+    `;
+    btn.addEventListener('click', () => {
+      selectedArchetype = a.id;
+      document.querySelectorAll('.archetype-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      updateRevealState();
+    });
+    archGrid.appendChild(btn);
+  });
+
+  // Build valuations
+  valuations.forEach(v => {
+    const btn = document.createElement('button');
+    btn.className = 'val-btn';
+    btn.dataset.id = v.id;
+    btn.innerHTML = `
+      <span class="v-emoji">${v.emoji}</span>
+      <span class="v-text">${v.label}<span class="v-sub">${v.sub}</span></span>
+    `;
+    btn.addEventListener('click', () => {
+      selectedValuation = v.id;
+      document.querySelectorAll('.val-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      updateRevealState();
+    });
+    valGrid.appendChild(btn);
+  });
+
+  function updateRevealState() {
+    revealBtn.disabled = !(selectedProfile && selectedVibe && selectedArchetype && selectedValuation);
+  }
+
+  revealBtn.addEventListener('click', () => {
+    if (revealBtn.disabled) return;
+    const base = matrix[selectedProfile][selectedVibe] || matrix[selectedProfile].signature;
+    const archMod = archetypeMods[selectedArchetype];
+    const valMod  = valuationMods[selectedValuation];
+    const profile = profiles.find(p => p.id === selectedProfile);
+    const vibe = vibes.find(v => v.id === selectedVibe);
+    const arch = archetypes.find(a => a.id === selectedArchetype);
+    const val  = valuations.find(v => v.id === selectedValuation);
+
+    resultSlot.innerHTML = `
+      <div class="result">
+        <div class="result-eyebrow">For ${profile.name} &mdash; ${vibe.emoji} ${vibe.label.toLowerCase()} &middot; ${arch.emoji} ${arch.label} &middot; ${val.emoji} ${val.label}</div>
+        <h3 class="result-meal">${base.meal}</h3>
+        <p class="result-why">
+          ${base.why}
+          <span class="modifier"><b>+ Banker move (${arch.label})</b>${archMod.add}. ${archMod.note}</span>
+          <span class="modifier"><b>+ Valuation pairing (${val.label})</b>${valMod.add} ${valMod.note}</span>
+        </p>
+        <span class="result-tag">★ Order locked in</span>
+      </div>
+      <button class="reset-btn" id="reset">↺ Try another combo</button>
+    `;
+
+    document.getElementById('reset').addEventListener('click', () => {
+      selectedProfile = null;
+      selectedVibe = null;
+      selectedArchetype = null;
+      selectedValuation = null;
+      document.querySelectorAll('.profile-btn, .pill, .archetype-btn, .val-btn')
+        .forEach(b => b.classList.remove('selected'));
+      resultSlot.innerHTML = '';
+      updateRevealState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    setTimeout(() => {
+      resultSlot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
+  });
+</script>
+</body>
+</html>
